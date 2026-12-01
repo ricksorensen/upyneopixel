@@ -1,3 +1,5 @@
+!/usr/bin/sh
+#20261130
 waddr=$1
 if [[ "$waddr" = "" ]]; then
     waddr=192.168.1.178
@@ -18,7 +20,9 @@ webrepl_cli.py -p rick fire.py $waddr:fire.py
 webrepl_cli.py -p rick fwpartx.py $waddr:fwpartx.py
 webrepl_cli.py -p rick halloween.py $waddr:halloween.py
 webrepl_cli.py -p rick holiday.py $waddr:holiday.py
+webrepl_cli.py -p rick lightLDR.py $waddr:lightLDR.py
 webrepl_cli.py -p rick lightning.py $waddr:lightning.py
+webrepl_cli.py -p rick lightTEMT.py $waddr:lightTEMT.py
 #webrepl_cli.py -p rick main.py $waddr:main.py
 echo "Not copying main.py to remote"
 webrepl_cli.py -p rick mqttquick.py $waddr:mqttquick.py

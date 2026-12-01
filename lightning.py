@@ -3,9 +3,8 @@ import logging
 import random
 import time
 
-import config
 import effects
-from checkstart import getlightlevel
+from checkstart import getBrightness
 
 logger = logging.getLogger(__name__)
 
@@ -37,14 +36,14 @@ class Lightning(effects.effect):
 
 def run_flashes(pix, dur, flashlen=16):
     rv = False
-    llevel = getlightlevel(report=False)
-    print(f"run_flash  llevel={llevel}  len={flashlen} .. dur={dur}")
-    if llevel > config._LDR_LIGHTNING:
+    bright = getBrightness(report=False)
+    print(f"run_flash  llevel={bright}  len={flashlen} .. dur={dur}")
+    if bright < 0.2:  # dark
         lf = Lightning(pix, flashlen=flashlen)
         tstart = time.ticks_ms()
         tdur = dur * 1000
         print("starting lightning")
-        logger.warning(f"starting lightning- {llevel}")
+        logger.warning(f"starting lightning- {bright}")
         while time.ticks_diff(time.ticks_ms(), tstart) < tdur:
             lf.update()
             time.sleep(0.05)
@@ -52,8 +51,8 @@ def run_flashes(pix, dur, flashlen=16):
         pix.write()
         rv = True
     else:
-        print(f"not starting lightning level={llevel}")
-        logger.warning(f"not starting lightning {llevel}")
+        print(f"not starting lightning level={bright}")
+        logger.warning(f"not starting lightning {bright}")
     gc.collect()
     return rv
 

@@ -37,6 +37,10 @@ def get_temp(tmin, tmax, correct=0, tempsens=None):
         tempsens[0].convert_temp()
         time.sleep_ms(750)
         extt = min(max(tempsens[0].read_temp(tempsens[1]), tmin), tmax)
+        if extt is None:
+            logger.error("No valid temperature read")
+    else:
+        logger.warning("No tempsens from everydayu")
     return (extt, tmcu)
 
 
@@ -86,15 +90,20 @@ class Everyday(Holiday):
         self.tempsens = None
         self.fixtemp = fixtemp
         try:
-            temppin = config._TEMP_PIN
-            tsens = ds18x20.DS18X20(onewire.OneWire(machine.Pin(temppin)))
-            rs = tsens.scan()
-            if len(rs) == 0:
-                logger.warning("no tempsensor found")
-                self.tempsens = None
-            else:
-                self.tempsens = (tsens, rs[0])
-                logger.warning("tempsensor found")
+            import time
+
+            for n in range(10):
+                temppin = config._TEMP_PIN
+                tsens = ds18x20.DS18X20(onewire.OneWire(machine.Pin(temppin)))
+                rs = tsens.scan()
+                if len(rs) == 0:
+                    logger.warning(f"no temp sensor found on pin {temppin} try {n}")
+                    # self.tempsens = None
+                else:
+                    self.tempsens = (tsens, rs[0])
+                    logger.warning(f"tempsensor found after {n} tries")
+                    break
+                time.sleep_ms(10)
         except Exception as excp:
             self.tempsens = None
             logger.exception("exception while checking temp sensor", exc_info=excp)

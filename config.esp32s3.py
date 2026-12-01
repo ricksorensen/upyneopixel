@@ -10,12 +10,17 @@ _USE_DATE = None  # (2024, 10, 31)  # (2024, 12, 10)
 _TEMP_CORRECT = 20
 _SWAPRGB = False
 _TEMP_PIN = 43  # xiao pin 7: esp32c3 GPIO21 S3 GPIO43
-
+_LDR_TEMT6000 = True
 _LDR_PIN = 3  # xiao pin 3: esp32c3 GPIO04    S3 GPIO3
 _LDR_DARKUV = 1100000  # 1100000 for dark # microvolt to define on dark level
-_LDR_TURNON = 1000000
+_LDR_TURNON = 60000
+_LDR_TWILIGHT = 70000
+_TEMT_DARKUV = 50000
+_TEMT_TURNON = 60000
+_TEMT_TWILIGHT = 200000
 _LDR_REPORT = True
 _LDR_LIGHTNING = 2200000
+
 # If True, use LDR to determine on/off
 #    False, use TOD to determing on/off
 _DAYNIGHT_ON = True
@@ -27,7 +32,7 @@ _DSLEEP_STOP = 23
 _RANDOM_RATIO = None
 _USEBITBANG = False
 _DEBUG = False
-_LOGLEVEL = 40  # 10 is debug, 20 is info, 30 warn,40 error, 50 critical
+_LOGLEVEL = 30  # 10 is debug, 20 is info, 30 warn,40 error, 50 critical
 _SUFFIX = "178s3"
 
 # effects

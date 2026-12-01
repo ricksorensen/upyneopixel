@@ -9,7 +9,7 @@ logging.basicConfig(
 )
 
 ch = logging.StreamHandler()
-ch.setLevel(logging.INFO)
+ch.setLevel(logging.ERROR)
 ch.setFormatter(
     logging.Formatter(
         "%(asctime)s.%(msecs)03d - %(name)s - %(levelname)s - %(message)s"
@@ -162,7 +162,7 @@ def start(
             endstat.append(f"date: {dt}")
             logger.info(endstat[-1])
             stoptime = config._DSLEEP_STOP if hasattr(config, "_DSLEEP_STOP") else 23
-            brightlevel = checkstart.getBrightness()
+            brightlevel, _ = checkstart.getBrightness()
             mqttquick.checkconfig()
             effects = [
                 holiday.NoDate(
@@ -269,7 +269,7 @@ def start(
             while True:
                 mqttquick.checkconfig()
                 gc.collect()
-                brightlevel = checkstart.getBrightness()
+                brightlevel, _ = checkstart.getBrightness()
                 logger.debug(f"Brightness: {brightlevel}")
                 if not any(
                     eft.chkDate(dt, run=True, bright=brightlevel) for eft in effects

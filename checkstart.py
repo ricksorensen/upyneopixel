@@ -7,16 +7,10 @@ import config
 import holiday
 import mqttquick
 
-
-def getlightlevel(report=False):
-    chklight = machine.ADC(machine.Pin(config._LDR_PIN), atten=machine.ADC.ATTN_11DB)
-    light_uv = 0
-    for _ in range(20):
-        light_uv = chklight.read_uv()
-    if report:
-        mqttquick.msgspecial(f"{light_uv}", "alert/lightval" + config._SUFFIX)
-    return light_uv
-
+if config._LDR_TEMT6000:
+    from lightTEMT import getBrightness, turnon
+else:
+    from lightLDR import getBrightness, turnon
 
 try:
     import network
@@ -39,29 +33,6 @@ try:
         time.sleep(0.2)
         machine.deepsleep(msec)
 
-    #    def getlightlevel(report=False):
-    #        chklight = machine.ADC(
-    #            machine.Pin(config._LDR_PIN), atten=machine.ADC.ATTN_11DB
-    #        )
-    #        light_uv = 0
-    #        for _ in range(20):
-    #            light_uv = chklight.read_uv()
-    #        if report:
-    #            mqttquick.msgspecial(f"{light_uv}", "alert/lightval" + config._SUFFIX)
-    #        return light_uv
-
-    def getBrightness():
-        bright = config._DEFAULT_BRIGHT
-        if bright is None:
-            lvl = getlightlevel()
-            if lvl > config._LDR_DARKUV:
-                bright = 0.1
-            elif lvl > 700000:
-                bright = 0.3
-            else:
-                bright = 0.6
-        return bright
-
     def check_sleep_light(
         pix, dosleep=0.25, start=None, stop=23, everydayu=None, debug=False
     ):
@@ -71,8 +42,9 @@ try:
         hrnow = dt[3] + (dt[4] / 60)
         # stime = mqttquick.getstart_time(start)
         # print(f" {dt}.   DS {stime}")
-        light = getlightlevel(report=config._USE_NETWORK and config._LDR_REPORT)
-        if (light > config._LDR_TURNON) and (5 < hrnow < stop):
+        if turnon(report=config._USE_NETWORK and config._LDR_REPORT) and (
+            5 < hrnow < stop
+        ):
             hrsleep = 0
         temp = None
         c = (0, 0, 0)
@@ -82,7 +54,8 @@ try:
             logger.info(f"Deep Sleep {hrsleep} {temp}")
             if pix is not None:
                 if everydayu is not None:
-                    c, temp = everydayu.getTempColor(b=getBrightness())
+                    b, _ = getBrightness()
+                    c, temp = everydayu.getTempColor(b=b)
                 if ((hrnow < 8.5) or (hrnow > 15.5)) and (c is not None):
                     # print("Setting day temp  ", c)
                     for i in range(len(pix) - 60, len(pix)):
@@ -127,7 +100,7 @@ try:
         elif hrnow < stop:  # assumes stop not past midnight
             hrsleep = 0
         temp = None
-        _ = getlightlevel(report=config._USE_NETWORK and config._LDR_REPORT)
+        _ = getBrightness(report=config._USE_NETWORK and config._LDR_REPORT)
         if pix is not None:
             pix.fill((0, 0, 0))
             if ((hrnow < 8.5) or (hrnow > 15.5)) and (everydayu is not None):
