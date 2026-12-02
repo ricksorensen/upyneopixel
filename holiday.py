@@ -66,7 +66,14 @@ class Hanukkah(Holiday):
     def chkDate(self, dt=None, run=False, bright=None):
         if dt is None:
             dt = rjslocaltime()
-        self.isHoliday = (dt[0] == 2025) and (dt[1] == 12) and (14 <= dt[2] < 22)
+        self.isHoliday = (dt[0] == 2026) and (dt[1] == 12) and (dt[2] == 4)
+        if not self.isHoliday:
+            self.isHoliday = (
+                random.choice((True, False))
+                and (dt[0] == 2026)
+                and (dt[1] == 12)
+                and (4 <= dt[2] < 12)
+            )
         if self.isHoliday and run:
             self.run(bright=bright)
         return self.isHoliday
